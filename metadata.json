@@ -1,0 +1,7 @@
+{
+  "name": "CarbonScan",
+  "description": "Uses the camera to identify an object and estimates its embodied carbon (cradle to gate carbon footprint).",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

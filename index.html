@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Embodied Carbon Estimator</title>
+  <link rel="stylesheet" href="index.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♻️</text></svg>">
+<script type="importmap">
+{
+  "imports": {
+    "vite": "https://aistudiocdn.com/vite@^7.1.5"
+  }
+}
+</script>
+</head>
+<body>
+
+  <div id="app-container">
+    <div class="container">
+      <header>
+        <div class="header-main">
+          <div class="header-title-group">
+            <h1>Carbon Scan</h1>
+            <button id="faq-btn" class="faq-btn" aria-label="Frequently Asked Questions">?</button>
+          </div>
+          <div class="header-controls">
+            <button id="settings-btn" class="settings-btn" aria-label="Settings">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            </button>
+          </div>
+        </div>
+        <p>Scan an item or describe it below to estimate its cradle-to-gate carbon footprint.</p>
+      </header>
+
+      <main>
+        <div class="camera-container">
+          <video id="camera-feed" playsinline autoplay muted></video>
+          <canvas id="capture-canvas" style="display: none;"></canvas>
+          <button id="capture-btn" disabled aria-label="Capture Image"></button>
+          <button id="retake-btn" style="display: none;" aria-label="Retake Picture">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+          </button>
+          <button id="flip-camera-btn" style="display: none;" aria-label="Flip Camera">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 1v6h6"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><path d="M23 23v-6h-6"/><path d="M20.49 9A9 9 0 0 0 10.64 3.51L23 14"/></svg>
+          </button>
+        </div>
+
+        <div class="input-separator">OR</div>
+
+        <div class="input-container">
+          <form id="text-analysis-form">
+              <div class="text-input-group">
+                  <input type="text" id="text-input" class="text-input" placeholder="e.g., 'a pair of leather boots'" required>
+                  <button type="submit" class="analyze-button">Analyze</button>
+              </div>
+          </form>
+        </div>
+
+        <div class="results-container">
+          <p id="placeholder-text">Scan an object to see its carbon footprint.</p>
+          <div id="loader" class="loader" style="display: none;"></div>
+          <div id="results-content" aria-live="polite"></div>
+        </div>
+        
+        <section id="personal-footprint" class="personal-footprint" style="display: none;">
+          <h2>Total Personal Footprint</h2>
+          <p id="total-footprint-value">0 kg CO₂e</p>
+        </section>
+
+        <section id="history-container" class="history-container">
+          <div class="history-header">
+            <h2>Scan History</h2>
+            <button id="clear-history-btn">Clear History</button>
+          </div>
+          <div id="history-empty" style="display: none;">
+            <p>Your scanned items will appear here!</p>
+            <span>Start by analyzing an object above.</span>
+          </div>
+          <div id="history-list"></div>
+        </section>
+      </main>
+    </div>
+    
+    <!-- Modals -->
+    <div id="onboarding-modal" class="modal-overlay">
+      <div class="modal-content">
+        <button class="modal-close-btn" aria-label="Close">&times;</button>
+        <h2>Welcome to Carbon Scan!</h2>
+        <p>Quickly estimate the carbon footprint of everyday items in two ways:</p>
+        <ul class="welcome-list">
+          <li>📷 Use your camera to scan an object.</li>
+          <li>⌨️ Type a description in the text box.</li>
+        </ul>
+        <p>Get started now to learn about the environmental impact of your items.</p>
+        <div class="modal-actions">
+          <button type="button" id="onboarding-dismiss-btn" class="btn-primary">Got it!</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="modal-overlay">
+      <div class="modal-content">
+        <button class="modal-close-btn" aria-label="Close">&times;</button>
+        <h2>Settings</h2>
+        <form id="settings-form">
+          <fieldset>
+            <legend>Default Camera</legend>
+            <label><input type="radio" name="defaultCamera" value="environment" checked> Back Camera</label>
+            <label><input type="radio" name="defaultCamera" value="user"> Front Camera</label>
+          </fieldset>
+          <fieldset>
+            <legend>Carbon Units</legend>
+            <label><input type="radio" name="units" value="kg" checked> Kilograms (kg CO₂e)</label>
+            <label><input type="radio" name="units" value="lbs"> Pounds (lbs CO₂e)</label>
+          </fieldset>
+          <fieldset>
+              <legend>Analysis Location (Optional)</legend>
+              <input type="text" name="location" id="settings-location" class="settings-input" placeholder="e.g., USA, Germany">
+              <p class="settings-note">Providing a location can improve the accuracy of transport-related estimates.</p>
+          </fieldset>
+          <div class="modal-actions">
+            <button type="submit" id="settings-save-btn" class="btn-primary">Save and Close</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div id="faq-modal" class="modal-overlay">
+      <div class="modal-content modal-faq">
+        <button class="modal-close-btn" aria-label="Close">&times;</button>
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-content">
+          <details>
+            <summary>What does "cradle-to-gate" mean?</summary>
+            <div class="faq-answer"><div>"Cradle-to-gate" refers to the carbon footprint of a product from the extraction of raw materials (the "cradle") up to the point it leaves the factory gate. It includes emissions from materials, manufacturing, and transport, but excludes distribution, consumer use, and end-of-life disposal.</div></div>
+          </details>
+          <details>
+            <summary>What is a Product Carbon Footprint (PCF)?</summary>
+            <div class="faq-answer"><div>A Product Carbon Footprint is the total amount of greenhouse gas (GHG) emissions generated throughout a product's life cycle. It's a key metric for understanding a product's environmental impact. This app provides a "cradle-to-gate" estimate of the PCF.</div></div>
+          </details>
+          <details>
+            <summary>Why is ISO-conformance important?</summary>
+            <div class="faq-answer"><div>The International Organization for Standardization (ISO) provides standards (like ISO 14067) that create a consistent, internationally recognized methodology for calculating PCFs. Conformance ensures that the calculations are transparent, credible, and follow best practices.</div></div>
+          </details>
+          <details>
+            <summary>Can I compare results from different studies?</summary>
+            <div class="faq-answer"><div>It's often very difficult. Even ISO-compliant studies can differ in their assumptions, system boundaries, and data sources. Comparing results requires deep expertise in Life Cycle Assessment (LCA) to ensure the comparison is fair. Treat each PCF value as specific to its own study.</div></div>
+          </details>
+          <details>
+            <summary>What’s the difference between CO₂, CO₂e, and GHG?</summary>
+            <div class="faq-answer"><div>
+              <strong>CO₂ (Carbon Dioxide):</strong> A single greenhouse gas.<br>
+              <strong>GHG (Greenhouse Gases):</strong> A broad category of gases that trap heat, including CO₂, methane (CH₄), and nitrous oxide (N₂O).<br>
+              <strong>CO₂e (Carbon Dioxide Equivalent):</strong> A standard unit for measuring carbon footprints. It converts the impact of different GHGs into the equivalent amount of CO₂.
+            </div></div>
+          </details>
+          <details class="disclaimer">
+            <summary>Important Disclaimer</summary>
+            <div class="faq-answer"><div>The carbon footprint values provided by this application are <strong>estimates</strong> generated by an AI model. They are for informational and educational purposes only and have <strong>not been validated</strong> by a third-party expert. These results should not be used for commercial purposes, marketing claims, or official carbon accounting.</div></div>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fatal-error-container" style="display: none;">
+    <div>
+      <h1>Configuration Error</h1>
+      <p>The application is missing its server-side configuration.</p>
+    </div>
+  </div>
+
+  <script type="module" src="index.tsx"></script>
+</body>
+</html>
